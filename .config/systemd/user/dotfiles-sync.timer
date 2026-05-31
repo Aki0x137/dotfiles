@@ -1,0 +1,16 @@
+[Unit]
+Description=Run Dotfiles Backup Sync Daily
+
+[Timer]
+# OnCalendar=daily fires at midnight. To change frequency, use systemd's
+# calendar syntax — e.g. "hourly", "*:0/30" (every 30 min), or
+# "Mon..Fri 09:00" (weekday mornings). Run `systemd-analyze calendar <expr>`
+# to verify your expression before applying it.
+OnCalendar=daily
+# Persistent=true means if the machine was off at the scheduled time (e.g.
+# laptop closed at midnight), the timer fires once immediately on next boot
+# rather than waiting until the next calendar window.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

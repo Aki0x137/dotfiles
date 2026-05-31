@@ -1,0 +1,21 @@
+[Unit]
+Description=Automated Dotfiles Backup Sync
+# network-online.target blocks execution until the network stack has a routed
+# connection — not just interface-up. This replaces the unbounded curl polling
+# loop used in an earlier iteration, which interacted non-deterministically
+# with TimeoutStartSec and could kill the service mid-dconf-dump.
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/dotfiles/dotfiles-sync.sh
+# 120 seconds covers the full execution path: dconf dumps for all subtrees,
+# git staging, commit, and the push itself. 60 seconds was too tight on slow
+# machines or with a large repo history. If your push consistently hits this
+# ceiling, raise it further or configure git's own http.timeout instead.
+TimeoutStartSec=120
+
+# No [Install] section. The timer unit handles scheduling and instantiation.
+# Adding WantedBy=default.target here is misleading for a oneshot service
+# and creates an unnecessary manual enable dependency.
